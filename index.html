@@ -497,7 +497,17 @@
         <label for="regRecoveryWord">Recovery Secret Word (e.g. Mother's maiden name / Favorite food)</label>
         <input type="text" id="regRecoveryWord" placeholder="Used to reset your PIN offline if forgotten">
       </div>
-
+<!-- Optional Company Recurring Deductions Setup on First Registration -->
+      <div class="setup-subbox">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="setup-subbox-title">Optional: Your Company's Recurring Deductions</div>
+          <button type="button" id="regAddDedBtn" style="padding: 5px 10px; font-size: 0.78rem;">+ Add Deduction</button>
+        </div>
+        <p class="note" style="margin-top: 2px; margin-bottom: 8px;">
+          Add any fixed monthly deductions your company takes out (e.g. HMO, Coop, Union, Uniform). You can add unlimited items or edit them later inside any month.
+        </p>
+        <div id="regDefaultDedList"></div>
+      </div>
       <button type="submit" class="btn-save" style="width: 100%; padding: 11px;">Save Profile & Log In</button>
     </form>
 
