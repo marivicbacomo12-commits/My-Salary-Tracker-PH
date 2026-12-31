@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Salary & Net Pay Tracker (PH)</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 920px;
+      margin: 40px auto;
+      padding: 0 20px 72px 20px;
+      background-color: #98d8b7;
+      color: #1f2937;
+    }
+    h1 {
+      margin-top: 0;
+      color: #064e3b;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1.5px solid #3c5448;
+      box-shadow: 0 6px 14px rgba(6, 78, 59, 0.16);
+      margin-bottom: 20px;
+    }
+    h2, h3 {
+      margin-top: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      box-sizing: border-box;
+      background-color: #fff;
+    }
+    input[readonly] {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-save {
+      background-color: #059669;
+    }
+    .btn-save:hover {
+      background-color: #047857;
+    }
+    .btn-secondary {
+      background-color: #4b5563;
+      margin-left: 6px;
+    }
+    .btn-secondary:hover {
+      background-color: #374151;
+    }
+    .btn-backup {
+      background-color: #0284c7;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+    }
+    .btn-backup:hover {
+      background-color: #0369a1;
+    }
+    .btn-restore {
+      background-color: #475569;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+    }
+    .btn-restore:hover {
+      background-color: #334155;
+    }
+    .btn-logout {
+      background-color: #d97706;
+      padding: 9px 16px;
+    }
+    .btn-logout:hover {
+      background-color: #b45309;
+    }
+    .btn-danger {
+      background-color: #dc2626;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      color: #2563eb;
+      padding: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .btn-link:hover {
+      background: none;
+      color: #1d4ed8;
+    }
+
+    .login-card {
+      max-width: 560px;
+      margin: 30px auto;
+    }
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1.5px solid #e2e8f0;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+    .auth-tab {
+      background: #f1f5f9;
+      color: #475569;
+      border-radius: 6px 6px 0 0;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+    }
+    .auth-tab:hover {
+      background: #e2e8f0;
+    }
+    .auth-tab.active {
+      background: #059669;
+      color: #fff;
+    }
+
+    .setup-subbox {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .setup-subbox-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #064e3b;
+      margin-bottom: 4px;
+    }
+
+    .otp-banner {
+      background: #eff6ff;
+      border: 1.5px dashed #2563eb;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .otp-code-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #1e40af;
+      margin: 4px 0;
+    }
+
+    .backup-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .backup-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ecfdf5;
+      border: 1.5px solid #059669;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(6, 78, 59, 0.12);
+    }
+    .session-info strong {
+      font-size: 1.05rem;
+      color: #064e3b;
+    }
+    .session-meta {
+      font-size: 0.85rem;
+      color: #047857;
+      margin-top: 2px;
+    }
+    .session-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .folder-bar {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+    .folder-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .folder-pill {
+      background: #fff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .folder-pill:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .folder-pill.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .payslip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .stat-box.gross {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .stat-box.deduct {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .stat-box.net {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .stat-box.thirteenth {
+      background: #faf5ff;
+      border-color: #d8b4fe;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: #3b82f6;
+      margin-top: 4px;
+    }
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    .gross .stat-value { color: #1e40af; }
+    .deduct .stat-value { color: #b91c1c; }
+    .net .stat-value { color: #065f46; }
+    .thirteenth .stat-value { color: #6b21a8; }
+    .thirteenth .stat-sub { color: #7e22ce; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-regular { background: #e5e7eb; color: #374151; }
+    .badge-special { background: #fef3c7; color: #92400e; }
+    .badge-legal { background: #fee2e2; color: #991b1b; }
+    .badge-unsaved {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-active-emp {
+      background: #dbeafe;
+      color: #1e40af;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-pin {
+      background: #fef3c7;
+      color: #92400e;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .inline-status {
+      display: inline-block;
+      margin-left: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #047857;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      background-color: #f9fafb;
+    }
+    .note {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .section-divider {
+      border-top: 1px solid #e5e7eb;
+      margin: 18px 0;
+      padding-top: 16px;
+    }
+    footer {
+      text-align: center;
+      margin: 30px 0 10px;
+      font-size: 0.85rem;
+      color: #064e3b;
+      font-weight: 500;
+    }
+<!-- =====PUT ADD WHEN READY==-->
+    <!--Sticky Bottom Ad Banner Slot  -->
+    <!--.bottom-ad-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0; -->
+   <!--   height: 54px;
+      background: #ffffff;
+     border-top: 1.5px solid #3c5448;
+      box-shadow: 0 -4px 12px rgba(6, 78, 59, 0.12); 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 0 12px;
+    }  
+    .ad-placeholder-text {
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+    }  -->
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align: center;">Monthly Salary & Net Pay Tracker</h1>
+  <!-- ==================== LOGIN / REGISTER / FORGOT PIN VIEW ==================== -->
+  <div id="authView" class="card login-card">
+    <div class="auth-tabs">
+      <button type="button" id="tabLoginBtn" class="auth-tab active">Employee Login</button>
+      <button type="button" id="tabRegisterBtn" class="auth-tab">+ New Employee</button>
+      <button type="button" id="tabForgotBtn" class="auth-tab">Forgot PIN?</button>
+    </div>
+
+    <!-- 1. Existing Employee Login Form -->
+    <form id="loginForm">
+      <h2>Log In to Your Account</h2>
+      <div style="margin-bottom: 12px;">
+        <label for="loginSavedSelect">Select Saved Employee (or type ID below)</label>
+        <select id="loginSavedSelect">
+          <option value="">-- Choose Your Profile --</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="loginIdInput">Employee ID Number *</label>
+        <input type="text" id="loginIdInput" placeholder="e.g. EMP-001" required>
+      </div>
+
+      <div id="loginPinWrapper" style="margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <label for="loginPinInput" style="margin: 0;">Privacy PIN (Leave blank if no PIN set)</label>
+          <button type="button" id="forgotPinInlineLink" class="btn-link">Forgot PIN?</button>
+        </div>
+        <input type="password" id="loginPinInput" maxlength="8" placeholder="Enter PIN if protected" inputmode="numeric">
+      </div>
+
+      <p id="loginErrorMsg" style="color: #dc2626; font-size: 0.85rem; margin-bottom: 12px; display: none;"></p>
+
+      <button type="submit" class="btn-save" style="width: 100%; padding: 11px;">Log In</button>
+      <p class="note" style="margin-top: 10px;">First time using this tracker? Click <strong>+ New Employee</strong> above to register your ID and rates.</p>
+    </form>
+
+    <!-- 2. New Employee Registration Form -->
+    <form id="registerForm" style="display: none;">
+      <h2>Register New Employee</h2>
+      <div class="grid">
+        <div>
+          <label for="regId">ID Number *</label>
+          <input type="text" id="regId" placeholder="e.g. EMP-001" required>
+        </div>
+        <div>
+          <label for="regName">Employee Name *</label>
+          <input type="text" id="regName" placeholder="Full Name" required>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="regMobile">Mobile Number (for PIN recovery)</label>
+          <input type="tel" id="regMobile" placeholder="e.g. 09171234567" inputmode="tel">
+        </div>
+        <div>
+          <label for="regEmail">Email Address (for PIN recovery)</label>
+          <input type="email" id="regEmail" placeholder="e.g. name@email.com">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="regPosition">Position</label>
+          <input type="text" id="regPosition" placeholder="e.g. Operator / Staff">
+        </div>
+        <div>
+          <label for="regPayType">Pay Type *</label>
+          <select id="regPayType">
+            <option value="daily">Daily-Paid (Agency)</option>
+            <option value="monthly">Fixed Monthly (Regular)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="regDailyRate" id="regRateLabel">Regular Daily Rate (₱) *</label>
+          <input type="number" id="regDailyRate" step="0.01" min="0" placeholder="e.g. 500" required>
+        </div>
+        <div id="regDivisorWrapper" style="display: none;">
+          <label for="regDivisor">Working Days / Month</label>
+          <select id="regDivisor">
+            <option value="26">26 Days (6-day week)</option>
+            <option value="22">22 Days (5-day week)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="regAllowance">Monthly Positional Allowance (₱)</label>
+          <input type="number" id="regAllowance" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div>
+          <label for="regPin">Optional Privacy PIN (4–8 digits)</label>
+          <input type="password" id="regPin" maxlength="8" placeholder="Leave blank for no lock" inputmode="numeric">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="regRecoveryWord">Recovery Secret Word (e.g. Mother's maiden name / Favorite food)</label>
+        <input type="text" id="regRecoveryWord" placeholder="Used to reset your PIN offline if forgotten">
+      </div>
+
+      <!-- Optional Company Recurring Deductions Setup on First Registration -->
+      <div class="setup-subbox">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="setup-subbox-title">Optional: Your Company's Recurring Deductions</div>
+          <button type="button" id="regAddDedBtn" style="padding: 5px 10px; font-size: 0.78rem;">+ Add Deduction</button>
+        </div>
+        <p class="note" style="margin-top: 2px; margin-bottom: 8px;">
+          Add any fixed monthly deductions your company takes out (e.g. HMO, Coop, Union, Uniform). You can add unlimited items or edit them later inside any month.
+        </p>
+        <div id="regDefaultDedList"></div>
+      </div>
+
+      <button type="submit" class="btn-save" style="width: 100%; padding: 11px;">Save Profile & Log In</button>
+    </form>
+
+    <!-- 3. Forgot PIN / Reset PIN Form -->
+    <form id="forgotForm" style="display: none;">
+      <h2>Recover / Reset Forgotten PIN</h2>
+      <p class="note" style="margin-bottom: 12px;">
+        Enter your Employee ID and verify your registered <strong>Mobile Number</strong>, <strong>Email Address</strong>, or <strong>Recovery Secret Word</strong> to generate a 6-digit verification code.
+      </p>
+
+      <div style="margin-bottom: 12px;">
+        <label for="forgotIdInput">Employee ID Number *</label>
+        <input type="text" id="forgotIdInput" placeholder="e.g. EMP-001" required>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="forgotVerifyInput">Registered Mobile Number, Email, or Secret Word *</label>
+        <input type="text" id="forgotVerifyInput" placeholder="Enter your saved mobile, email, or secret word" required>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <button type="button" id="sendOtpBtn" style="width: 100%;">Verify Account &amp; Generate OTP Code</button>
+      </div>
+
+      <p id="forgotErrorMsg" style="color: #dc2626; font-size: 0.85rem; margin-bottom: 10px; display: none;"></p>
+
+      <div id="otpResetSection" style="display: none; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 12px;">
+        <div class="otp-banner">
+          <div style="font-size: 0.8rem; color: #1e3a8a;" id="otpChannelText">Offline Verification Code Generated:</div>
+          <div class="otp-code-display" id="otpCodeDisplay">000000</div>
+          <div style="font-size: 0.75rem; color: #475569;">Enter this 6-digit code below to set a new PIN</div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="forgotOtpInput">Enter 6-Digit Code *</label>
+            <input type="text" id="forgotOtpInput" maxlength="6" placeholder="123456" inputmode="numeric">
+          </div>
+          <div>
+            <label for="forgotNewPinInput">New Privacy PIN (4–8 digits) *</label>
+            <input type="password" id="forgotNewPinInput" maxlength="8" placeholder="New 4–8 digit PIN" inputmode="numeric">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save" style="width: 100%; padding: 11px;">Reset PIN &amp; Log In</button>
+      </div>
+    </form>
+
+    <!-- Backup & Transfer Box on Login Screen -->
+    <div class="backup-box">
+      <div style="font-size: 0.85rem; font-weight: 700; color: #334155;">Backup / Transfer Data Across PCs &amp; Phones</div>
+      <p class="note" style="margin-top: 2px;">Moving to a different PC or phone? Restore your saved <code>.json</code> backup file here offline.</p>
+      <div class="backup-btn-row">
+        <button type="button" id="authExportBtn" class="btn-backup">Export Backup (.json)</button>
+        <button type="button" id="authImportBtn" class="btn-restore">Restore Backup (.json)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGGED-IN APP VIEW ==================== -->
+  <div id="appView" style="display: none;">
+
+    <!-- Top Active Session Bar with Backup & Logout Buttons -->
+    <div class="session-bar">
+      <div class="session-info">
+        <div>
+          Logged in as: <strong id="sessionEmpName"></strong> (<span id="sessionEmpId"></span>)
+        </div>
+        <div class="session-meta" id="sessionEmpMeta"></div>
+      </div>
+      <div class="session-actions">
+        <button type="button" id="exportBackupBtn" class="btn-backup" title="Download all records as a .json backup file">Export Backup</button>
+        <button type="button" id="importBackupBtn" class="btn-restore" title="Load records from a saved .json backup file">Restore</button>
+        <button type="button" id="logoutBtn" class="btn-logout">Log Out</button>
+      </div>
+    </div>
+
+    <!-- 1. Employee Details & Rates -->
+    <div class="card">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <h2 style="margin: 0;">
+          1. Employee Details & Rates
+          <span id="pinStatusBadge" class="badge badge-pin" style="display: none;">PIN Protected</span>
+          <span id="profileUnsavedBadge" class="badge badge-unsaved" style="display: none;">Unsaved Details</span>
+        </h2>
+        <button type="button" id="deleteEmployeeBtn" class="btn-danger" style="padding: 7px 12px; font-size: 0.8rem;">Delete Account</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="empId">ID Number *</label>
+          <input type="text" id="empId" required>
+        </div>
+        <div>
+          <label for="empName">Employee Name *</label>
+          <input type="text" id="empName" required>
+        </div>
+        <div>
+          <label for="empPosition">Position</label>
+          <input type="text" id="empPosition" placeholder="e.g. Operator / Staff">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="empMobile">Mobile Number (PIN Recovery)</label>
+          <input type="tel" id="empMobile" placeholder="e.g. 09171234567" inputmode="tel">
+        </div>
+        <div>
+          <label for="empEmail">Email Address (PIN Recovery)</label>
+          <input type="email" id="empEmail" placeholder="e.g. name@email.com">
+        </div>
+        <div>
+          <label for="empRecoveryWord">Recovery Secret Word</label>
+          <input type="text" id="empRecoveryWord" placeholder="Secret word for offline PIN reset">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="payType">Pay Type *</label>
+          <select id="payType">
+            <option value="daily">Daily-Paid (Agency)</option>
+            <option value="monthly">Fixed Monthly (Regular)</option>
+          </select>
+        </div>
+        <div>
+          <label for="dailyRate" id="rateFieldLabel">Regular Daily Rate (₱ for 8 hrs) *</label>
+          <input type="number" id="dailyRate" step="0.01" min="0" required>
+        </div>
+        <div id="divisorWrapper" style="display: none;">
+          <label for="monthlyDivisor">Working Days / Month</label>
+          <select id="monthlyDivisor">
+            <option value="26">26 Days (6-day week)</option>
+            <option value="22">22 Days (5-day week)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="positionalAllowance">Monthly Positional Allowance (₱)</label>
+          <input type="number" id="positionalAllowance" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div>
+          <label for="empPin">Privacy PIN (4–8 digits)</label>
+          <input type="password" id="empPin" maxlength="8" placeholder="Leave blank for no lock" inputmode="numeric">
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="saveProfileBtn" class="btn-save">Save Employee Details</button>
+      </div>
+    </div>
+
+    <!-- 2. Daily Work Entry -->
+    <div class="card">
+      <h2>
+        2. Add Daily Work Entry
+        <span id="activeEmpWorkBadge" class="badge badge-active-emp"></span>
+      </h2>
+      <p id="entryHelperNote" class="note" style="margin-bottom: 12px; display: none;"></p>
+      <form id="entryForm">
+        <div class="grid">
+          <div>
+            <label for="workDate">Date</label>
+            <input type="date" id="workDate" required>
+          </div>
+          <div>
+            <label for="dayType">Working Day Type</label>
+            <select id="dayType" required>
+              <option value="regular">Regular Day (100%)</option>
+              <option value="special">Special Holiday (130%)</option>
+              <option value="legal">Legal Holiday (200%)</option>
+              <option value="absent">Absent / Unpaid Leave (-100%)</option>
+            </select>
+          </div>
+          <div>
+            <label for="shiftType">Shift</label>
+            <select id="shiftType" required>
+              <option value="day">Day Shift (No NSD)</option>
+              <option value="night">Night Shift (+10% NSD)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="regularHours">Regular Hours Worked</label>
+            <input type="number" id="regularHours" step="0.5" min="0" max="8" value="8" required>
+          </div>
+          <div>
+            <label for="otHours">Overtime (OT) Hours</label>
+            <input type="number" id="otHours" step="0.5" min="0" value="0" required>
+          </div>
+        </div>
+
+        <div>
+          <button type="submit">Save Entry & Calculate Wage</button>
+          <span id="entrySavedNotice" class="inline-status" style="display: none;"></span>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. Monthly Summary & Archive Folders -->
+    <div class="card">
+      <h2>
+        3. Monthly Payslip Summary
+        <span id="activeEmpPayslipBadge" class="badge badge-active-emp"></span>
+      </h2>
+
+      <!-- Monthly Folder Navigator & Delete Option -->
+      <div class="folder-bar">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px;">
+          <div style="min-width: 220px;">
+            <label for="monthFilter">Active / Selected Month</label>
+            <input type="month" id="monthFilter">
+          </div>
+          <div>
+            <button type="button" id="deleteMonthBtn" class="btn-danger" style="padding: 8px 12px; font-size: 0.82rem; display: none;">Delete This Month's Data</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <span style="font-size: 0.8rem; font-weight: 600; color: #475569;">Saved Monthly Folders (Click any month to view past records):</span>
+          <div id="monthlyFoldersContainer" class="folder-pills"></div>
+        </div>
+      </div>
+
+      <!-- Payslip Totals + Auto 13th-Month Pay -->
+      <div class="payslip-grid">
+        <div class="stat-box gross">
+          <div class="stat-label">Gross Salary (<span id="totalDays">0</span> days / <span id="totalHours">0</span> hrs)</div>
+          <div class="stat-value">₱<span id="grossSalary">0.00</span></div>
+          <div class="stat-sub" id="grossSubNote">Includes ₱<span id="displayAllowance">0.00</span> Positional Allowance</div>
+        </div>
+        <div class="stat-box deduct">
+          <div class="stat-label">Total Deductions</div>
+          <div class="stat-value">-₱<span id="totalDeductions">0.00</span></div>
+        </div>
+        <div class="stat-box net">
+          <div class="stat-label">Net Take-Home Pay</div>
+          <div class="stat-value">₱<span id="netSalary">0.00</span></div>
+        </div>
+        <div class="stat-box thirteenth">
+          <div class="stat-label">Accrued 13th-Month (<span id="thirteenthYearLabel">2026</span>)</div>
+          <div class="stat-value">₱<span id="thirteenthPay">0.00</span></div>
+          <div class="stat-sub" id="thirteenthSubNote">YTD Basic ₱0.00 ÷ 12 (BIR Tax-Exempt)</div>
+        </div>
+      </div>
+
+      <!-- Deductions Breakdown (Mandatory Gov + Unlimited Custom Company Deductions) -->
+      <div class="section-divider">
+        <h3>
+          Monthly Deductions
+          <span id="unsavedBadge" class="badge badge-unsaved" style="display: none;">Unsaved Changes</span>
+        </h3>
+        <p class="note" style="margin-bottom: 12px;">
+          SSS, PhilHealth, and Pag-IBIG compute automatically. Add unlimited company deductions, loans, cash advances, or canteen charges below and click <strong>Save Deductions</strong>.
+        </p>
+
+        <div class="grid">
+          <div>
+            <label for="deductSSS">SSS (Auto - 5% MSC)</label>
+            <input type="text" id="deductSSS" readonly>
+          </div>
+          <div>
+            <label for="deductPhilHealth">PhilHealth (Auto - 2.5%)</label>
+            <input type="text" id="deductPhilHealth" readonly>
+          </div>
+          <div>
+            <label for="deductPagIbig">Pag-IBIG (Auto - 2%)</label>
+            <input type="text" id="deductPagIbig" readonly>
+          </div>
+        </div>
+
+        <!-- Unlimited Custom Deductions List -->
+        <div class="setup-subbox" style="margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Custom Company Deductions / Loans / Advances</span>
+            <button type="button" id="addCustomDedBtn" style="padding: 6px 12px; font-size: 0.82rem;">+ Add Deduction Item</button>
+          </div>
+          <div id="customDeductionsContainer"></div>
+          <p id="noCustomDedNote" class="note" style="margin: 4px 0 0 0;">No custom deductions added for this month yet. Click <strong>+ Add Deduction Item</strong> to add one.</p>
+        </div>
+
+        <div>
+          <button type="button" id="saveDeductionsBtn" class="btn-save">Save Deductions</button>
+          <button type="button" id="discardDeductionsBtn" class="btn-secondary" style="display: none;">Revert Unsaved</button>
+        </div>
+      </div>
+
+      <!-- Daily Work Log Table -->
+      <div class="section-divider">
+        <h3>Daily Work Breakdown</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day Type</th>
+                <th>Shift</th>
+                <th>Reg / OT Hrs</th>
+                <th>Daily Wage / Adj</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="entriesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Backup Restore -->
+  <input type="file" id="backupFileInput" accept=".json,application/json" style="display: none;">
+
+  <footer>
+    Made by: <strong>Marivic O. Bacomo</strong>
+  </footer>
+
+  <!-- Sticky Bottom Ad Slot (Paste AdSense / AdMob snippet inside here later) -->
+  <div id="bottomAdBar" class="bottom-ad-bar">
+    <div id="adSlotContent" class="ad-placeholder-text">
+      Ad Space (320×50) — Ready for Ad Network Snippet
+    </div>
+  </div>
+
+  <script>
+    const MULTI_DB_KEY = 'salary_tracker_ph_public_db';
+    const SESSION_KEY = 'salary_tracker_ph_public_session';
+
+    // Auth View Elements
+    const authView = document.getElementById('authView');
+    const appView = document.getElementById('appView');
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+    const tabForgotBtn = document.getElementById('tabForgotBtn');
+    const forgotPinInlineLink = document.getElementById('forgotPinInlineLink');
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const forgotForm = document.getElementById('forgotForm');
+
+    const loginSavedSelect = document.getElementById('loginSavedSelect');
+    const loginIdInput = document.getElementById('loginIdInput');
+    const loginPinInput = document.getElementById('loginPinInput');
+    const loginErrorMsg = document.getElementById('loginErrorMsg');
+
+    // Registration Elements
+    const regPayTypeSelect = document.getElementById('regPayType');
+    const regRateLabel = document.getElementById('regRateLabel');
+    const regDivisorWrapper = document.getElementById('regDivisorWrapper');
+    const regDivisorSelect = document.getElementById('regDivisor');
+    const regAddDedBtn = document.getElementById('regAddDedBtn');
+    const regDefaultDedList = document.getElementById('regDefaultDedList');
+
+    // Forgot PIN / OTP Elements
+    const forgotIdInput = document.getElementById('forgotIdInput');
+    const forgotVerifyInput = document.getElementById('forgotVerifyInput');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+    const forgotErrorMsg = document.getElementById('forgotErrorMsg');
+    const otpResetSection = document.getElementById('otpResetSection');
+    const otpChannelText = document.getElementById('otpChannelText');
+    const otpCodeDisplay = document.getElementById('otpCodeDisplay');
+    const forgotOtpInput = document.getElementById('forgotOtpInput');
+    const forgotNewPinInput = document.getElementById('forgotNewPinInput');
+
+    // Backup & Restore Elements
+    const authExportBtn = document.getElementById('authExportBtn');
+    const authImportBtn = document.getElementById('authImportBtn');
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupBtn = document.getElementById('importBackupBtn');
+    const backupFileInput = document.getElementById('backupFileInput');
+
+    // Session & Profile Elements
+    const sessionEmpName = document.getElementById('sessionEmpName');
+    const sessionEmpId = document.getElementById('sessionEmpId');
+    const sessionEmpMeta = document.getElementById('sessionEmpMeta');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const deleteEmployeeBtn = document.getElementById('deleteEmployeeBtn');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const profileUnsavedBadge = document.getElementById('profileUnsavedBadge');
+    const pinStatusBadge = document.getElementById('pinStatusBadge');
+
+    const empIdInput = document.getElementById('empId');
+    const empNameInput = document.getElementById('empName');
+    const empPositionInput = document.getElementById('empPosition');
+    const empMobileInput = document.getElementById('empMobile');
+    const empEmailInput = document.getElementById('empEmail');
+    const empRecoveryWordInput = document.getElementById('empRecoveryWord');
+
+    const payTypeSelect = document.getElementById('payType');
+    const rateFieldLabel = document.getElementById('rateFieldLabel');
+    const divisorWrapper = document.getElementById('divisorWrapper');
+    const monthlyDivisorSelect = document.getElementById('monthlyDivisor');
+    const dailyRateInput = document.getElementById('dailyRate');
+    const allowanceInput = document.getElementById('positionalAllowance');
+    const empPinInput = document.getElementById('empPin');
+
+    const activeEmpWorkBadge = document.getElementById('activeEmpWorkBadge');
+    const activeEmpPayslipBadge = document.getElementById('activeEmpPayslipBadge');
+    const entryHelperNote = document.getElementById('entryHelperNote');
+    const grossSubNote = document.getElementById('grossSubNote');
+
+    // Work & Payslip Elements
+    const form = document.getElementById('entryForm');
+    const entrySavedNotice = document.getElementById('entrySavedNotice');
+    const monthFilter = document.getElementById('monthFilter');
+    const deleteMonthBtn = document.getElementById('deleteMonthBtn');
+    const monthlyFoldersContainer = document.getElementById('monthlyFoldersContainer');
+    const tableBody = document.getElementById('entriesTableBody');
+
+    // Unlimited Custom Deductions Elements
+    const addCustomDedBtn = document.getElementById('addCustomDedBtn');
+    const customDeductionsContainer = document.getElementById('customDeductionsContainer');
+    const noCustomDedNote = document.getElementById('noCustomDedNote');
+    const saveDeductionsBtn = document.getElementById('saveDeductionsBtn');
+    const discardDeductionsBtn = document.getElementById('discardDeductionsBtn');
+    const unsavedBadge = document.getElementById('unsavedBadge');
+
+    let loggedInEmpKey = '';
+    let hasUnsavedProfile = false;
+    let hasUnsavedDeductions = false;
+    let currentViewedMonth = '';
+    let entryNoticeTimer = null;
+    let activeRecoveryOtp = '';
+    let activeRecoveryEmpKey = '';
+
+    // Pay Type UI Helper
+    function updatePayTypeLabels(mode, labelEl, divWrapEl, inputEl) {
+      if (mode === 'monthly') {
+        labelEl.textContent = 'Fixed Monthly Basic Salary (₱) *';
+        divWrapEl.style.display = 'block';
+        if (inputEl) inputEl.placeholder = 'e.g. 18000';
+      } else {
+        labelEl.textContent = 'Regular Daily Rate (₱ for 8 hrs) *';
+        divWrapEl.style.display = 'none';
+        if (inputEl) inputEl.placeholder = 'e.g. 500';
+      }
+    }
+
+    regPayTypeSelect.addEventListener('change', () => {
+      updatePayTypeLabels(
+        regPayTypeSelect.value,
+        regRateLabel,
+        regDivisorWrapper,
+        document.getElementById('regDailyRate')
+      );
+    });
+
+    // Registration Default Deductions Row Builder
+    function addRegDefaultDedRow(nameVal = '', amountVal = '') {
+      const row = document.createElement('div');
+      row.style.cssText = 'display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center;';
+      row.innerHTML =
+        '<input type="text" class="reg-ded-name" placeholder="Deduction name (e.g. HMO / Coop)" value="' + nameVal.replace(/"/g, '&quot;') + '">' +
+        '<input type="number" class="reg-ded-amt" step="0.01" min="0" placeholder="0.00" value="' + (amountVal || '') + '">' +
+        '<button type="button" class="btn-danger" style="padding: 7px 10px;">Remove</button>';
+      row.querySelector('button').addEventListener('click', () => row.remove());
+      regDefaultDedList.appendChild(row);
+    }
+
+    regAddDedBtn.addEventListener('click', () => addRegDefaultDedRow());
+
+    function collectRegDefaultDeductions() {
+      const items = [];
+      const rows = regDefaultDedList.querySelectorAll('div');
+      rows.forEach(row => {
+        const name = row.querySelector('.reg-ded-name').value.trim();
+        const amount = parseFloat(row.querySelector('.reg-ded-amt').value) || 0;
+        if (name || amount > 0) {
+          items.push({
+            name: name || 'Company Deduction',
+            amount: amount
+          });
+        }
+      });
+      return items;
+    }
+
+    // Local Date Helpers
+    function getLocalTodayYYYYMMDD() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return yyyy + '-' + mm + '-' + dd;
+    }
+
+    function getLocalCurrentYYYYMM() {
+      return getLocalTodayYYYYMMDD().slice(0, 7);
+    }
+
+    function formatMonthLabel(yyyyMm) {
+      if (!yyyyMm) return '';
+      const parts = yyyyMm.split('-');
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      return dateObj.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function getDB() {
+      const data = localStorage.getItem(MULTI_DB_KEY);
+      return data ? JSON.parse(data) : {};
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(MULTI_DB_KEY, JSON.stringify(db));
+    }
+
+    function normalizeId(rawId) {
+      return rawId.trim().toUpperCase();
+    }
+
+    function normalizeMobile(rawMobile) {
+      return (rawMobile || '').replace(/[\s\-()+]/g, '').replace(/^63/, '0');
+    }
+
+    function encodePin(rawPin) {
+      if (!rawPin) return '';
+      let hash = 0;
+      const salted = 'PH_PAYROLL_PUB_' + rawPin.trim();
+      for (let i = 0; i < salted.length; i++) {
+        hash = ((hash << 5) - hash) + salted.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'PIN_' + Math.abs(hash).toString(16);
+    }
+
+    // ==================== EXPORT / RESTORE JSON BACKUP ====================
+    function exportAllDataToJson() {
+      const db = getDB();
+      const empCount = Object.keys(db).length;
+      if (empCount === 0) {
+        alert('No saved employee records found to export yet.');
+        return;
+      }
+
+      const payload = {
+        app: 'Monthly Salary & Net Pay Tracker (PH)',
+        exportedAt: new Date().toISOString(),
+        employees: db
+      };
+
+      const jsonText = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'payroll-backup-' + getLocalTodayYYYYMMDD() + '.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerBackupRestorePicker() {
+      backupFileInput.value = '';
+      backupFileInput.click();
+    }
+
+    backupFileInput.addEventListener('change', function() {
+      const file = backupFileInput.files && backupFileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const importedEmployees = (parsed && parsed.employees && typeof parsed.employees === 'object')
+            ? parsed.employees
+            : parsed;
+
+          if (!importedEmployees || typeof importedEmployees !== 'object' || Array.isArray(importedEmployees)) {
+            alert('Invalid backup file format. Please choose a valid payroll-backup .json file.');
+            return;
+          }
+
+          const empKeys = Object.keys(importedEmployees);
+          if (empKeys.length === 0) {
+            alert('The selected backup file has no employee records inside.');
+            return;
+          }
+
+          const isValidSample = empKeys.every(k => importedEmployees[k] && importedEmployees[k].empId && importedEmployees[k].empName);
+          if (!isValidSample) {
+            alert('This .json file does not match the Payroll Tracker data structure.');
+            return;
+          }
+
+          const totalEntries = empKeys.reduce((sum, k) => sum + ((importedEmployees[k].entries || []).length), 0);
+          const confirmed = confirm(
+            'CONFIRM RESTORE BACKUP\n\n' +
+            '• File: ' + file.name + '\n' +
+            '• Employees in Backup: ' + empKeys.length + '\n' +
+            '• Total Logged Work Days: ' + totalEntries + '\n\n' +
+            'Click OK to restore these records to this device (replaces current records on this browser).'
+          );
+
+          if (!confirmed) return;
+
+          saveDB(importedEmployees);
+          alert('Backup restored successfully! (' + empKeys.length + ' employee profile(s) loaded.)');
+
+          if (loggedInEmpKey && getDB()[loggedInEmpKey]) {
+            startEmployeeSession(loggedInEmpKey);
+          } else {
+            loggedInEmpKey = '';
+            sessionStorage.removeItem(SESSION_KEY);
+            appView.style.display = 'none';
+            authView.style.display = 'block';
+            showLoginTab();
+          }
+        } catch (err) {
+          alert('Could not read the backup file. Make sure you selected an unedited .json backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    authExportBtn.addEventListener('click', exportAllDataToJson);
+    authImportBtn.addEventListener('click', triggerBackupRestorePicker);
+    exportBackupBtn.addEventListener('click', exportAllDataToJson);
+    importBackupBtn.addEventListener('click', triggerBackupRestorePicker);
+
+    // ==================== AUTH TABS (LOGIN / REGISTER / FORGOT PIN) ====================
+    function resetAuthTabStyles() {
+      tabLoginBtn.classList.remove('active');
+      tabRegisterBtn.classList.remove('active');
+      tabForgotBtn.classList.remove('active');
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'none';
+      forgotForm.style.display = 'none';
+    }
+
+    function showLoginTab() {
+      resetAuthTabStyles();
+      tabLoginBtn.classList.add('active');
+      loginForm.style.display = 'block';
+      loginErrorMsg.style.display = 'none';
+      populateLoginDropdown();
+    }
+
+    function showRegisterTab() {
+      resetAuthTabStyles();
+      tabRegisterBtn.classList.add('active');
+      registerForm.style.display = 'block';
+      document.getElementById('regId').focus();
+    }
+
+    function showForgotTab() {
+      resetAuthTabStyles();
+      tabForgotBtn.classList.add('active');
+      forgotForm.style.display = 'block';
+      forgotErrorMsg.style.display = 'none';
+      otpResetSection.style.display = 'none';
+      activeRecoveryOtp = '';
+      activeRecoveryEmpKey = '';
+      if (loginIdInput.value.trim()) {
+        forgotIdInput.value = loginIdInput.value.trim();
+      }
+      forgotIdInput.focus();
+    }
+
+    tabLoginBtn.addEventListener('click', showLoginTab);
+    tabRegisterBtn.addEventListener('click', showRegisterTab);
+    tabForgotBtn.addEventListener('click', showForgotTab);
+    forgotPinInlineLink.addEventListener('click', showForgotTab);
+
+    function populateLoginDropdown() {
+      const db = getDB();
+      const ids = Object.keys(db).sort();
+
+      loginSavedSelect.innerHTML = '<option value="">-- Choose Saved Employee --</option>';
+      ids.forEach(id => {
+        const emp = db[id];
+        const opt = document.createElement('option');
+        opt.value = id;
+        const modeTag = (emp.payType === 'monthly') ? ' [Fixed Monthly]' : '';
+        const lockText = emp.pinHash ? ' [PIN Protected]' : '';
+        const posText = emp.empPosition ? ' (' + emp.empPosition + ')' : '';
+        opt.textContent = emp.empId + ' — ' + emp.empName + modeTag + posText + lockText;
+        loginSavedSelect.appendChild(opt);
+      });
+
+      if (ids.length === 0) {
+        showRegisterTab();
+      }
+    }
+
+    loginSavedSelect.addEventListener('change', function() {
+      loginIdInput.value = loginSavedSelect.value;
+      loginPinInput.value = '';
+      loginErrorMsg.style.display = 'none';
+      const db = getDB();
+      const emp = db[loginSavedSelect.value];
+      if (emp && emp.pinHash) {
+        loginPinInput.focus();
+      }
+    });
+
+    // Handle Login Submit
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const normId = normalizeId(loginIdInput.value);
+      const enteredPin = loginPinInput.value;
+      const db = getDB();
+
+      if (!normId || !db[normId]) {
+        loginErrorMsg.textContent = 'Employee ID "' + normId + '" was not found. Check your ID or click "+ New Employee" above.';
+        loginErrorMsg.style.display = 'block';
+        return;
+      }
+
+      const emp = db[normId];
+      if (emp.pinHash && encodePin(enteredPin) !== emp.pinHash) {
+        loginErrorMsg.textContent = 'Incorrect PIN for this account. Try again or click "Forgot PIN?".';
+        loginErrorMsg.style.display = 'block';
+        loginPinInput.value = '';
+        loginPinInput.focus();
+        return;
+      }
+
+      loginErrorMsg.style.display = 'none';
+      loginPinInput.value = '';
+      startEmployeeSession(normId);
+    });
+
+    // Handle New Employee Registration Submit
+    registerForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('regId').value.trim();
+      const rawName = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const position = document.getElementById('regPosition').value.trim();
+      const payType = regPayTypeSelect.value || 'daily';
+      const monthlyDivisor = parseInt(regDivisorSelect.value, 10) || 26;
+      const dailyRate = parseFloat(document.getElementById('regDailyRate').value) || 0;
+      const allowance = parseFloat(document.getElementById('regAllowance').value) || 0;
+      const rawPin = document.getElementById('regPin').value.trim();
+      const recoveryWord = document.getElementById('regRecoveryWord').value.trim();
+      const defaultDeductions = collectRegDefaultDeductions();
+
+      if (!rawId || !rawName) {
+        alert('Please enter both ID Number and Employee Name.');
+        return;
+      }
+
+      if (rawPin && (rawPin.length < 4 || !/^\d+$/.test(rawPin))) {
+        alert('Privacy PIN must be 4 to 8 numeric digits (or leave blank for no lock).');
+        return;
+      }
+
+      if (rawPin && !mobile && !email && !recoveryWord) {
+        alert('Since you set a PIN, please enter at least one recovery option (Mobile Number, Email, or Secret Word) so you can reset your PIN if forgotten.');
+        return;
+      }
+
+      const normId = normalizeId(rawId);
+      const db = getDB();
+
+      if (db[normId]) {
+        alert('ID Number "' + normId + '" is already registered to ' + db[normId].empName + '. Please use the Employee Login tab or enter a different ID.');
+        return;
+      }
+
+      const rateDesc = (payType === 'monthly')
+        ? 'Fixed Monthly Basic: ₱' + dailyRate.toFixed(2) + ' (' + monthlyDivisor + ' days/mo)'
+        : 'Daily Rate: ₱' + dailyRate.toFixed(2);
+
+      const dedSummaryText = defaultDeductions.length > 0
+        ? defaultDeductions.map(d => d.name + ' (₱' + d.amount.toFixed(2) + ')').join(', ')
+        : 'None';
+
+      const confirmed = confirm(
+        'Confirm Creating New Account?\n\n' +
+        '• ID Number: ' + normId + '\n' +
+        '• Name: ' + rawName + '\n' +
+        '• Mobile: ' + (mobile || 'None') + '\n' +
+        '• Email: ' + (email || 'None') + '\n' +
+        '• ' + rateDesc + '\n' +
+        '• Positional Allowance: ₱' + allowance.toFixed(2) + '\n' +
+        '• Default Deductions: ' + dedSummaryText + '\n' +
+        '• Privacy PIN: ' + (rawPin ? 'Enabled' : 'None')
+      );
+
+      if (!confirmed) return;
+
+      db[normId] = {
+        empId: normId,
+        empName: rawName,
+        empMobile: mobile,
+        empEmail: email,
+        recoveryWord: recoveryWord,
+        empPosition: position,
+        payType: payType,
+        monthlyDivisor: monthlyDivisor,
+        dailyRate: dailyRate,
+        allowance: allowance,
+        pinHash: rawPin ? encodePin(rawPin) : '',
+        defaultDeductions: defaultDeductions,
+        entries: [],
+        deductions: {}
+      };
+
+      saveDB(db);
+      registerForm.reset();
+      regDefaultDedList.innerHTML = '';
+      updatePayTypeLabels('daily', regRateLabel, regDivisorWrapper, document.getElementById('regDailyRate'));
+      startEmployeeSession(normId);
+    });
+
+    // ==================== FORGOT PIN / OTP RECOVERY LOGIC ====================
+    sendOtpBtn.addEventListener('click', function() {
+      const normId = normalizeId(forgotIdInput.value);
+      const verifyVal = forgotVerifyInput.value.trim();
+      const db = getDB();
+
+      forgotErrorMsg.style.display = 'none';
+      otpResetSection.style.display = 'none';
+
+      if (!normId || !db[normId]) {
+        forgotErrorMsg.textContent = 'Employee ID "' + normId + '" was not found on this device.';
+        forgotErrorMsg.style.display = 'block';
+        return;
+      }
+
+      const emp = db[normId];
+      if (!emp.pinHash) {
+        forgotErrorMsg.textContent = 'This account does not have a PIN lock set — you can log in directly without a PIN.';
+        forgotErrorMsg.style.display = 'block';
+        return;
+      }
+
+      if (!verifyVal) {
+        forgotErrorMsg.textContent = 'Please enter your saved Mobile Number, Email Address, or Recovery Secret Word.';
+        forgotErrorMsg.style.display = 'block';
+        return;
+      }
+
+      const savedMobileNorm = normalizeMobile(emp.empMobile);
+      const inputMobileNorm = normalizeMobile(verifyVal);
+      const savedEmailNorm = (emp.empEmail || '').trim().toLowerCase();
+      const savedWordNorm = (emp.recoveryWord || '').trim().toLowerCase();
+      const inputLower = verifyVal.toLowerCase();
+
+      let matchedChannel = '';
+      if (savedMobileNorm && inputMobileNorm === savedMobileNorm) {
+        matchedChannel = 'Verified Mobile (' + emp.empMobile + ')';
+      } else if (savedEmailNorm && inputLower === savedEmailNorm) {
+        matchedChannel = 'Verified Email (' + emp.empEmail + ')';
+      } else if (savedWordNorm && inputLower === savedWordNorm) {
+        matchedChannel = 'Verified Secret Word';
+      }
+
+      if (!matchedChannel) {
+        if (!savedMobileNorm && !savedEmailNorm && !savedWordNorm) {
+          forgotErrorMsg.textContent = 'No mobile number, email, or secret word was saved on this profile. Restore a backup file or register a new profile.';
+        } else {
+          forgotErrorMsg.textContent = 'The Mobile Number, Email, or Secret Word does not match this Employee ID.';
+        }
+        forgotErrorMsg.style.display = 'block';
+        return;
+      }
+
+      const randomOtp = String(Math.floor(100000 + Math.random() * 900000));
+      activeRecoveryOtp = randomOtp;
+      activeRecoveryEmpKey = normId;
+
+      otpChannelText.textContent = matchedChannel + ' — Offline Verification Code:';
+      otpCodeDisplay.textContent = randomOtp;
+      forgotOtpInput.value = '';
+      forgotNewPinInput.value = '';
+      otpResetSection.style.display = 'block';
+      forgotOtpInput.focus();
+    });
+
+    forgotForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!activeRecoveryOtp || !activeRecoveryEmpKey) {
+        forgotErrorMsg.textContent = 'Click "Verify Account & Generate OTP Code" first.';
+        forgotErrorMsg.style.display = 'block';
+        return;
+      }
+
+      const enteredOtp = forgotOtpInput.value.trim();
+      const newPin = forgotNewPinInput.value.trim();
+
+      if (enteredOtp !== activeRecoveryOtp) {
+        forgotErrorMsg.textContent = 'Incorrect 6-digit verification code. Please check the code shown above.';
+        forgotErrorMsg.style.display = 'block';
+        forgotOtpInput.focus();
+        return;
+      }
+
+      if (!newPin || newPin.length < 4 || !/^\d+$/.test(newPin)) {
+        forgotErrorMsg.textContent = 'New PIN must be 4 to 8 numeric digits.';
+        forgotErrorMsg.style.display = 'block';
+        forgotNewPinInput.focus();
+        return;
+      }
+
+      const db = getDB();
+      if (!db[activeRecoveryEmpKey]) return;
+
+      db[activeRecoveryEmpKey].pinHash = encodePin(newPin);
+      saveDB(db);
+
+      const recoveredKey = activeRecoveryEmpKey;
+      activeRecoveryOtp = '';
+      activeRecoveryEmpKey = '';
+      forgotForm.reset();
+      otpResetSection.style.display = 'none';
+      forgotErrorMsg.style.display = 'none';
+
+      alert('Your Privacy PIN has been reset successfully!');
+      startEmployeeSession(recoveredKey);
+    });
+
+    function startEmployeeSession(empKey) {
+      const db = getDB();
+      const emp = db[empKey];
+      if (!emp) return;
+
+      loggedInEmpKey = empKey;
+      sessionStorage.setItem(SESSION_KEY, empKey);
+
+      document.getElementById('workDate').value = getLocalTodayYYYYMMDD();
+      monthFilter.value = getLocalCurrentYYYYMM();
+      currentViewedMonth = monthFilter.value;
+
+      empIdInput.value = emp.empId;
+      empNameInput.value = emp.empName;
+      empPositionInput.value = emp.empPosition || '';
+      empMobileInput.value = emp.empMobile || '';
+      empEmailInput.value = emp.empEmail || '';
+      empRecoveryWordInput.value = emp.recoveryWord || '';
+      payTypeSelect.value = emp.payType || 'daily';
+      monthlyDivisorSelect.value = String(emp.monthlyDivisor || 26);
+      updatePayTypeLabels(payTypeSelect.value, rateFieldLabel, divisorWrapper, dailyRateInput);
+      dailyRateInput.value = emp.dailyRate || '';
+      allowanceInput.value = emp.allowance || '';
+      empPinInput.value = '';
+      empPinInput.placeholder = emp.pinHash ? 'PIN active (enter new to change)' : 'Leave blank for no lock';
+
+      setProfileUnsaved(false);
+      setDeductionsUnsaved(false);
+
+      authView.style.display = 'none';
+      appView.style.display = 'block';
+      renderDashboard(true);
+    }
+
+    function logoutUser(skipConfirm = false) {
+      if (!skipConfirm && (hasUnsavedProfile || hasUnsavedDeductions)) {
+        const proceed = confirm('You have unsaved changes. Log out now and discard unsaved edits?');
+        if (!proceed) return;
+      }
+
+      loggedInEmpKey = '';
+      sessionStorage.removeItem(SESSION_KEY);
+      setProfileUnsaved(false);
+      setDeductionsUnsaved(false);
+
+      appView.style.display = 'none';
+      authView.style.display = 'block';
+      showLoginTab();
+    }
+
+    logoutBtn.addEventListener('click', () => logoutUser(false));
+    // ==================== PROFILE & WORKSPACE LOGIC ====================
+    function setProfileUnsaved(isUnsaved) {
+      hasUnsavedProfile = isUnsaved;
+      profileUnsavedBadge.style.display = isUnsaved ? 'inline-block' : 'none';
+    }
+
+    function setDeductionsUnsaved(isUnsaved) {
+      hasUnsavedDeductions = isUnsaved;
+      unsavedBadge.style.display = isUnsaved ? 'inline-block' : 'none';
+      discardDeductionsBtn.style.display = isUnsaved ? 'inline-block' : 'none';
+    }
+
+    payTypeSelect.addEventListener('change', () => {
+      updatePayTypeLabels(payTypeSelect.value, rateFieldLabel, divisorWrapper, dailyRateInput);
+      setProfileUnsaved(true);
+      renderDashboard(false);
+    });
+
+    monthlyDivisorSelect.addEventListener('change', () => {
+      setProfileUnsaved(true);
+      renderDashboard(false);
+    });
+
+    [empIdInput, empNameInput, empPositionInput, empMobileInput, empEmailInput, empRecoveryWordInput, dailyRateInput, allowanceInput, empPinInput].forEach(el => {
+      el.addEventListener('input', () => {
+        setProfileUnsaved(true);
+        renderDashboard(false);
+      });
+    });
+
+    // Save Updated Employee Details
+    saveProfileBtn.addEventListener('click', function() {
+      const rawId = empIdInput.value.trim();
+      const rawName = empNameInput.value.trim();
+      const position = empPositionInput.value.trim();
+      const mobile = empMobileInput.value.trim();
+      const email = empEmailInput.value.trim();
+      const recoveryWord = empRecoveryWordInput.value.trim();
+      const payType = payTypeSelect.value || 'daily';
+      const monthlyDivisor = parseInt(monthlyDivisorSelect.value, 10) || 26;
+      const dailyRate = parseFloat(dailyRateInput.value) || 0;
+      const allowance = parseFloat(allowanceInput.value) || 0;
+      const rawPin = empPinInput.value.trim();
+
+      if (!rawId || !rawName) {
+        alert('Please enter both an ID Number and Employee Name before saving.');
+        return;
+      }
+
+      if (rawPin && (rawPin.length < 4 || !/^\d+$/.test(rawPin))) {
+        alert('Privacy PIN must be 4 to 8 numeric digits (or leave it blank for no lock).');
+        empPinInput.focus();
+        return;
+      }
+
+      const normId = normalizeId(rawId);
+      const db = getDB();
+
+      if (normId !== loggedInEmpKey && db[normId]) {
+        alert('ID Number "' + normId + '" is already taken by ' + db[normId].empName + '. Please use a different ID.');
+        return;
+      }
+
+      const currentEmp = db[loggedInEmpKey];
+      let finalPinHash = currentEmp.pinHash || '';
+      let pinActionNote = finalPinHash ? 'Kept existing PIN' : 'None (Unlocked)';
+
+      if (rawPin) {
+        finalPinHash = encodePin(rawPin);
+        pinActionNote = 'New PIN Set';
+      } else if (currentEmp.pinHash) {
+        const removePin = confirm(
+          'This profile currently has a Privacy PIN.\n\n' +
+          'Click OK to KEEP the existing PIN, or Cancel if you want to REMOVE the PIN lock.'
+        );
+        if (!removePin) {
+          const verifyOld = prompt('Enter your current PIN to confirm removing the lock:');
+          if (verifyOld !== null && encodePin(verifyOld) === currentEmp.pinHash) {
+            finalPinHash = '';
+            pinActionNote = 'PIN Removed';
+          } else {
+            alert('Incorrect PIN. Existing PIN was kept.');
+          }
+        }
+      }
+
+      if (finalPinHash && !mobile && !email && !recoveryWord) {
+        alert('Please provide at least one PIN recovery detail (Mobile Number, Email Address, or Secret Word) while PIN lock is enabled.');
+        return;
+      }
+
+      const rateDesc = (payType === 'monthly')
+        ? 'Fixed Monthly Basic: ₱' + dailyRate.toFixed(2) + ' (' + monthlyDivisor + ' days/mo)'
+        : 'Daily Rate: ₱' + dailyRate.toFixed(2);
+
+      const confirmed = confirm(
+        'Confirm Saving Employee Details?\n\n' +
+        '• ID Number: ' + normId + '\n' +
+        '• Name: ' + rawName + '\n' +
+        '• Mobile: ' + (mobile || 'None') + '\n' +
+        '• Email: ' + (email || 'None') + '\n' +
+        '• ' + rateDesc + '\n' +
+        '• Positional Allowance: ₱' + allowance.toFixed(2) + '\n' +
+        '• Privacy Lock: ' + pinActionNote
+      );
+
+      if (!confirmed) return;
+
+      if (normId !== loggedInEmpKey) {
+        delete db[loggedInEmpKey];
+      }
+
+      db[normId] = {
+        empId: normId,
+        empName: rawName,
+        empMobile: mobile,
+        empEmail: email,
+        recoveryWord: recoveryWord,
+        empPosition: position,
+        payType: payType,
+        monthlyDivisor: monthlyDivisor,
+        dailyRate: dailyRate,
+        allowance: allowance,
+        pinHash: finalPinHash,
+        defaultDeductions: currentEmp.defaultDeductions || [],
+        entries: currentEmp.entries || [],
+        deductions: currentEmp.deductions || {}
+      };
+
+      saveDB(db);
+      loggedInEmpKey = normId;
+      sessionStorage.setItem(SESSION_KEY, normId);
+      empPinInput.value = '';
+      empPinInput.placeholder = finalPinHash ? 'PIN active (enter new to change)' : 'Leave blank for no lock';
+      setProfileUnsaved(false);
+      renderDashboard(false);
+      alert('Employee details saved!');
+    });
+
+    // Delete Account
+    deleteEmployeeBtn.addEventListener('click', function() {
+      const db = getDB();
+      const emp = db[loggedInEmpKey];
+      if (!emp) return;
+
+      const confirmed = confirm(
+        'CONFIRM DELETE ACCOUNT\n\n' +
+        'This will permanently delete ' + emp.empName + ' (' + emp.empId + ') along with ALL saved monthly folders and deductions.\n\n' +
+        'Are you sure?'
+      );
+
+      if (confirmed) {
+        delete db[loggedInEmpKey];
+        saveDB(db);
+        logoutUser(true);
+      }
+    });
+
+    function getCurrentEntries() {
+      const db = getDB();
+      return (loggedInEmpKey && db[loggedInEmpKey]) ? (db[loggedInEmpKey].entries || []) : [];
+    }
+
+    function saveCurrentEntries(entries) {
+      if (!loggedInEmpKey) return;
+      const db = getDB();
+      if (db[loggedInEmpKey]) {
+        db[loggedInEmpKey].entries = entries;
+        saveDB(db);
+      }
+    }
+
+    // ==================== UNLIMITED CUSTOM DEDUCTIONS LOGIC ====================
+    function getMonthCustomDeductions(monthStr) {
+      const db = getDB();
+      const emp = loggedInEmpKey ? db[loggedInEmpKey] : null;
+      if (!emp) return [];
+
+      const savedForMonth = emp.deductions && emp.deductions[monthStr];
+      if (Array.isArray(savedForMonth)) {
+        return savedForMonth;
+      }
+
+      // Backward compatibility if an older backup object is restored
+      if (savedForMonth && typeof savedForMonth === 'object') {
+        const legacyItems = [];
+        if (savedForMonth.inLife) legacyItems.push({ name: 'Company Benefit / HMO', amount: Number(savedForMonth.inLife) || 0 });
+        if (savedForMonth.sssLoan) legacyItems.push({ name: 'SSS Loan', amount: Number(savedForMonth.sssLoan) || 0 });
+        if (savedForMonth.pagIbigLoan) legacyItems.push({ name: 'Pag-IBIG Loan', amount: Number(savedForMonth.pagIbigLoan) || 0 });
+        if (savedForMonth.otherLoan) legacyItems.push({ name: 'Other Loan', amount: Number(savedForMonth.otherLoan) || 0 });
+        if (savedForMonth.ca) legacyItems.push({ name: 'Cash Advance (CA)', amount: Number(savedForMonth.ca) || 0 });
+        if (savedForMonth.canteen) legacyItems.push({ name: 'Canteen Charge', amount: Number(savedForMonth.canteen) || 0 });
+        return legacyItems;
+      }
+
+      // Pre-fill with user's registered company recurring deductions if set
+      const defaults = Array.isArray(emp.defaultDeductions) ? emp.defaultDeductions : [];
+      return defaults.map(item => ({ name: item.name, amount: Number(item.amount) || 0 }));
+    }
+
+    function updateNoCustomDedNote() {
+      const count = customDeductionsContainer.querySelectorAll('.custom-ded-row').length;
+      noCustomDedNote.style.display = count === 0 ? 'block' : 'none';
+    }
+
+    function addCustomDeductionRow(nameVal = '', amountVal = '', markUnsaved = true) {
+      const row = document.createElement('div');
+      row.className = 'custom-ded-row';
+      row.style.cssText = 'display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center;';
+
+      const safeName = String(nameVal || '').replace(/"/g, '&quot;');
+      const displayAmt = (amountVal !== '' && amountVal !== null && amountVal !== undefined) ? amountVal : '';
+
+      row.innerHTML =
+        '<input type="text" class="custom-ded-name" placeholder="e.g. HMO / Loan / CA / Canteen" value="' + safeName + '">' +
+        '<input type="number" class="custom-ded-amount" step="0.01" min="0" placeholder="0.00" value="' + displayAmt + '">' +
+        '<button type="button" class="btn-danger" style="padding: 7px 10px;">Remove</button>';
+
+      row.querySelector('.custom-ded-name').addEventListener('input', () => {
+        setDeductionsUnsaved(true);
+      });
+
+      row.querySelector('.custom-ded-amount').addEventListener('input', () => {
+        setDeductionsUnsaved(true);
+        renderDashboard(false);
+      });
+
+      row.querySelector('button').addEventListener('click', () => {
+        row.remove();
+        updateNoCustomDedNote();
+        setDeductionsUnsaved(true);
+        renderDashboard(false);
+      });
+
+      customDeductionsContainer.appendChild(row);
+      updateNoCustomDedNote();
+
+      if (markUnsaved) {
+        setDeductionsUnsaved(true);
+        renderDashboard(false);
+      }
+    }
+
+    addCustomDedBtn.addEventListener('click', () => {
+      addCustomDeductionRow('', '', true);
+      const inputs = customDeductionsContainer.querySelectorAll('.custom-ded-name');
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    });
+
+    function collectCurrentCustomDeductions() {
+      const items = [];
+      const rows = customDeductionsContainer.querySelectorAll('.custom-ded-row');
+      rows.forEach(row => {
+        const name = row.querySelector('.custom-ded-name').value.trim();
+        const amount = parseFloat(row.querySelector('.custom-ded-amount').value) || 0;
+        if (name || amount > 0) {
+          items.push({
+            name: name || 'Other Deduction',
+            amount: amount
+          });
+        }
+      });
+      return items;
+    }
+
+    function getCustomDeductionsSumFromUI() {
+      let total = 0;
+      const amtInputs = customDeductionsContainer.querySelectorAll('.custom-ded-amount');
+      amtInputs.forEach(inp => {
+        total += (parseFloat(inp.value) || 0);
+      });
+      return total;
+    }
+
+    saveDeductionsBtn.addEventListener('click', function() {
+      const db = getDB();
+      const emp = db[loggedInEmpKey];
+      if (!emp) return;
+
+      const monthStr = monthFilter.value;
+      const items = collectCurrentCustomDeductions();
+
+      let summaryLines = '';
+      if (items.length === 0) {
+        summaryLines = '• (No custom deductions — only mandatory Gov contributions)';
+      } else {
+        summaryLines = items.map(it => '• ' + it.name + ': ₱' + it.amount.toFixed(2)).join('\n');
+      }
+
+      const confirmed = confirm(
+        'Confirm saving deductions for ' + emp.empName + ' — ' + formatMonthLabel(monthStr) + ' (' + monthStr + ')?\n\n' +
+        summaryLines + '\n\n' +
+        'Click OK to save these deductions for this month.'
+      );
+
+      if (confirmed) {
+        if (!emp.deductions) emp.deductions = {};
+        emp.deductions[monthStr] = items;
+
+        const updateDefault = confirm(
+          'Also set this list as your default recurring deductions for future months?\n\n' +
+          'Click OK to reuse this list on future new months, or Cancel to save for ' + formatMonthLabel(monthStr) + ' only.'
+        );
+        if (updateDefault) {
+          emp.defaultDeductions = items.map(it => ({ name: it.name, amount: it.amount }));
+        }
+
+        saveDB(db);
+        setDeductionsUnsaved(false);
+        renderDashboard(true);
+        alert('Deductions for ' + formatMonthLabel(monthStr) + ' have been saved.');
+      }
+    });
+
+    discardDeductionsBtn.addEventListener('click', function() {
+      const confirmed = confirm('Discard your unsaved deduction changes and restore the last saved amounts?');
+      if (confirmed) {
+        setDeductionsUnsaved(false);
+        renderDashboard(true);
+      }
+    });
+
+    deleteMonthBtn.addEventListener('click', function() {
+      const selectedMonth = monthFilter.value;
+      const db = getDB();
+      const emp = db[loggedInEmpKey];
+      if (!emp) return;
+
+      const monthEntries = (emp.entries || []).filter(e => e.date.startsWith(selectedMonth));
+      const hasSavedDed = Boolean(emp.deductions && emp.deductions[selectedMonth]);
+
+      if (monthEntries.length === 0 && !hasSavedDed) {
+        alert('No saved data found for ' + formatMonthLabel(selectedMonth) + '.');
+        return;
+      }
+
+      const monthTotal = monthEntries.reduce((sum, e) => sum + e.wage, 0);
+
+      const confirmed = confirm(
+        'CONFIRM DELETE ENTIRE MONTH FOLDER\n\n' +
+        'Employee: ' + emp.empName + ' (' + emp.empId + ')\n' +
+        'Month Folder: ' + formatMonthLabel(selectedMonth) + ' (' + selectedMonth + ')\n' +
+        'Records inside: ' + monthEntries.length + ' work day(s) totaling ₱' + monthTotal.toFixed(2) + (hasSavedDed ? ' + saved deductions' : '') + '\n\n' +
+        'Are you sure you want to permanently delete this entire month\'s data?'
+      );
+
+      if (confirmed) {
+        emp.entries = (emp.entries || []).filter(e => !e.date.startsWith(selectedMonth));
+        if (emp.deductions && emp.deductions[selectedMonth]) {
+          delete emp.deductions[selectedMonth];
+        }
+        saveDB(db);
+        setDeductionsUnsaved(false);
+        renderDashboard(true);
+        alert('All data for ' + formatMonthLabel(selectedMonth) + ' has been deleted.');
+      }
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+      if (loggedInEmpKey && (hasUnsavedProfile || hasUnsavedDeductions)) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // 2026 Philippine Mandatory Government Contributions (Employee Share)
+    function calculateGovContributions(workEarnings, basicMonthlyPay) {
+      if (workEarnings <= 0) {
+        return { sss: 0, philHealth: 0, pagIbig: 0 };
+      }
+
+      let msc = 5000;
+      if (workEarnings >= 34750) {
+        msc = 35000;
+      } else if (workEarnings >= 5250) {
+        msc = Math.floor((workEarnings - 5250) / 500) * 500 + 5500;
+      }
+      const sss = msc * 0.05;
+
+      const phBase = Math.min(Math.max(basicMonthlyPay, 10000), 100000);
+      const philHealth = phBase * 0.025;
+
+      let pagIbig = 0;
+      if (workEarnings <= 1500) {
+        pagIbig = workEarnings * 0.01;
+      } else {
+        pagIbig = Math.min(workEarnings, 10000) * 0.02;
+      }
+
+      return { sss, philHealth, pagIbig };
+    }
+
+    function calculateDailyWage(rateAmount, dayType, shiftType, regularHours, otHours, payType, divisor) {
+      const effectiveDailyRate = (payType === 'monthly') ? (rateAmount / (divisor || 26)) : rateAmount;
+      const baseHourly = effectiveDailyRate / 8;
+      const nsdMultiplier = (shiftType === 'night') ? 1.10 : 1.00;
+
+      if (dayType === 'absent') {
+        return -(regularHours * baseHourly);
+      }
+
+      if (payType === 'monthly') {
+        let regPremiumRate = 0;
+        let otRateMultiplier = 1.25;
+
+        if (dayType === 'special') {
+          regPremiumRate = 0.30;
+          otRateMultiplier = 1.30 * 1.30;
+        } else if (dayType === 'legal') {
+          regPremiumRate = 1.00;
+          otRateMultiplier = 2.00 * 1.30;
+        }
+
+        const nsdBonus = (shiftType === 'night')
+          ? (regularHours * baseHourly * (1 + regPremiumRate) * 0.10)
+          : 0;
+        const regExtraPay = (regularHours * baseHourly * regPremiumRate) + nsdBonus;
+        const otPay = otHours * (baseHourly * otRateMultiplier) * nsdMultiplier;
+
+        return regExtraPay + otPay;
+      }
+
+      let dayMultiplier = 1.0;
+      let otMultiplier = 1.25;
+
+      if (dayType === 'special') {
+        dayMultiplier = 1.30;
+        otMultiplier = 1.30;
+      } else if (dayType === 'legal') {
+        dayMultiplier = 2.00;
+        otMultiplier = 1.30;
+      }
+
+      const effectiveHourly = baseHourly * dayMultiplier;
+      const regularPay = regularHours * effectiveHourly * nsdMultiplier;
+      const otPay = otHours * (effectiveHourly * otMultiplier) * nsdMultiplier;
+
+      return regularPay + otPay;
+    }
+
+    // Philippine DOLE 13th-Month Pay Calculator
+    function calculateThirteenthMonthPay(entries, empDeductions, selectedYear, activePayType, fixedMonthlyBase, fallbackRate) {
+      let ytdBasicPay = 0;
+
+      if (activePayType === 'monthly') {
+        const activeMonths = new Set();
+        const nowYear = getLocalCurrentYYYYMM().slice(0, 4);
+        const nowMonthNum = Number(getLocalCurrentYYYYMM().slice(5, 7));
+
+        if (selectedYear === nowYear) {
+          for (let m = 1; m <= nowMonthNum; m++) {
+            activeMonths.add(selectedYear + '-' + String(m).padStart(2, '0'));
+          }
+        }
+
+        entries.forEach(entry => {
+          if (entry.date.startsWith(selectedYear + '-')) {
+            activeMonths.add(entry.date.slice(0, 7));
+          }
+        });
+
+        Object.keys(empDeductions || {}).forEach(m => {
+          if (m.startsWith(selectedYear + '-')) {
+            activeMonths.add(m);
+          }
+        });
+
+        activeMonths.forEach(monthStr => {
+          const monthAbsences = entries
+            .filter(e => e.date.startsWith(monthStr) && e.dayType === 'absent')
+            .reduce((sum, e) => sum + Math.abs(e.wage), 0);
+          ytdBasicPay += Math.max(0, fixedMonthlyBase - monthAbsences);
+        });
+      } else {
+        entries.forEach(entry => {
+          if (entry.date.startsWith(selectedYear + '-') && entry.dayType !== 'absent') {
+            const rateUsed = entry.dailyRateUsed || fallbackRate || 0;
+            ytdBasicPay += (entry.regularHours * (rateUsed / 8));
+          }
+        });
+      }
+
+      const thirteenthPay = ytdBasicPay / 12;
+      return { ytdBasicPay, thirteenthPay };
+    }
+
+    function showEntrySavedNotice(text) {
+      entrySavedNotice.textContent = text;
+      entrySavedNotice.style.display = 'inline-block';
+      if (entryNoticeTimer) clearTimeout(entryNoticeTimer);
+      entryNoticeTimer = setTimeout(() => {
+        entrySavedNotice.style.display = 'none';
+      }, 3500);
+    }
+
+    // Add Daily Work Entry
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const dailyRate = parseFloat(dailyRateInput.value);
+      if (!dailyRate || dailyRate <= 0) {
+        alert('Please enter a valid rate/salary in Section 1 and click "Save Employee Details".');
+        dailyRateInput.focus();
+        return;
+      }
+
+      const workDate = document.getElementById('workDate').value;
+      const dayType = document.getElementById('dayType').value;
+      const shiftType = document.getElementById('shiftType').value;
+      const regularHours = parseFloat(document.getElementById('regularHours').value) || 0;
+      const otHours = parseFloat(document.getElementById('otHours').value) || 0;
+      const payType = payTypeSelect.value || 'daily';
+      const divisor = parseInt(monthlyDivisorSelect.value, 10) || 26;
+
+      const computedWage = calculateDailyWage(dailyRate, dayType, shiftType, regularHours, otHours, payType, divisor);
+
+      const entries = getCurrentEntries();
+      const duplicateIndex = entries.findIndex(entry => entry.date === workDate);
+
+      if (duplicateIndex !== -1) {
+        const existing = entries[duplicateIndex];
+        const overwrite = confirm(
+          'DUPLICATE DATE DETECTED!\n\n' +
+          'Date: ' + workDate + ' (' + formatMonthLabel(workDate.slice(0, 7)) + ')\n' +
+          'Existing Saved Amount: ₱' + existing.wage.toFixed(2) + '\n' +
+          'New Computed Amount: ₱' + computedWage.toFixed(2) + '\n\n' +
+          'Click OK to replace the existing entry with this new one, or Cancel to keep the old entry.'
+        );
+        if (!overwrite) return;
+      }
+
+      const newEntry = {
+        id: Date.now(),
+        date: workDate,
+        dayType: dayType,
+        shiftType: shiftType,
+        regularHours: regularHours,
+        otHours: otHours,
+        dailyRateUsed: dailyRate,
+        wage: computedWage
+      };
+
+      if (duplicateIndex !== -1) {
+        entries[duplicateIndex] = newEntry;
+      } else {
+        entries.push(newEntry);
+      }
+
+      saveCurrentEntries(entries);
+
+      const targetMonth = workDate.slice(0, 7);
+      const monthChanged = (targetMonth !== currentViewedMonth);
+      monthFilter.value = targetMonth;
+      currentViewedMonth = targetMonth;
+      document.getElementById('otHours').value = '0';
+
+      if (monthChanged) {
+        setDeductionsUnsaved(false);
+        renderDashboard(true);
+      } else {
+        renderDashboard(!hasUnsavedDeductions);
+      }
+
+      const signPrefix = computedWage >= 0 ? '+₱' : '-₱';
+      showEntrySavedNotice('✓ Saved ' + workDate + ' (' + signPrefix + Math.abs(computedWage).toFixed(2) + ')');
+    });
+
+    function deleteEntry(id) {
+      const entries = getCurrentEntries();
+      const targetEntry = entries.find(entry => entry.id === id);
+      if (!targetEntry) return;
+
+      const isConfirmed = confirm(
+        'CONFIRM DELETE WORK ENTRY\n\n' +
+        'Are you sure you want to delete the entry for ' + targetEntry.date + ' (₱' + targetEntry.wage.toFixed(2) + ')?\n\n' +
+        'This action cannot be undone.'
+      );
+
+      if (isConfirmed) {
+        const updatedEntries = entries.filter(entry => entry.id !== id);
+        saveCurrentEntries(updatedEntries);
+        renderDashboard(!hasUnsavedDeductions);
+      }
+    }
+
+    function formatDayBadge(type) {
+      if (type === 'special') return '<span class="badge badge-special">Special (130%)</span>';
+      if (type === 'legal') return '<span class="badge badge-legal">Legal (200%)</span>';
+      if (type === 'absent') return '<span class="badge badge-legal">Absent (-100%)</span>';
+      return '<span class="badge badge-regular">Regular (100%)</span>';
+    }
+
+    function formatPeso(num) {
+      return num.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function renderMonthlyFolders(entries, empDeductions, selectedMonth) {
+      const monthCounts = {};
+      const currentCalMonth = getLocalCurrentYYYYMM();
+      monthCounts[currentCalMonth] = 0;
+      if (selectedMonth) {
+        monthCounts[selectedMonth] = 0;
+      }
+
+      entries.forEach(entry => {
+        const m = entry.date.slice(0, 7);
+        monthCounts[m] = (monthCounts[m] || 0) + 1;
+      });
+
+      Object.keys(empDeductions || {}).forEach(m => {
+        if (monthCounts[m] === undefined) {
+          monthCounts[m] = 0;
+        }
+      });
+
+      const sortedMonths = Object.keys(monthCounts).sort().reverse();
+      monthlyFoldersContainer.innerHTML = '';
+
+      sortedMonths.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'folder-pill' + (m === selectedMonth ? ' active' : '');
+        const count = monthCounts[m];
+        const tag = (m === currentCalMonth) ? ' • Current' : '';
+        btn.textContent = '📁 ' + formatMonthLabel(m) + ' (' + count + 'd' + tag + ')';
+
+        btn.addEventListener('click', () => {
+          if (m === currentViewedMonth) return;
+          if (hasUnsavedDeductions) {
+            const proceed = confirm(
+              'You have unsaved deduction changes for ' + formatMonthLabel(currentViewedMonth) + '.\n\n' +
+              'Click OK to discard those changes and open ' + formatMonthLabel(m) + ', or Cancel to stay and save them first.'
+            );
+            if (!proceed) return;
+          }
+          monthFilter.value = m;
+          currentViewedMonth = m;
+          renderDashboard(true);
+        });
+
+        monthlyFoldersContainer.appendChild(btn);
+      });
+    }
+
+    function renderDashboard(syncManualInputs = true) {
+      if (!loggedInEmpKey) return;
+
+      const db = getDB();
+      const activeEmp = db[loggedInEmpKey];
+      if (!activeEmp) return;
+
+      const activePayType = payTypeSelect.value || activeEmp.payType || 'daily';
+      const activeDivisor = parseInt(monthlyDivisorSelect.value, 10) || activeEmp.monthlyDivisor || 26;
+      const enteredRate = parseFloat(dailyRateInput.value) || 0;
+
+      sessionEmpName.textContent = activeEmp.empName;
+      sessionEmpId.textContent = activeEmp.empId;
+
+      const posPrefix = activeEmp.empPosition ? activeEmp.empPosition + ' • ' : '';
+      const rateMeta = (activePayType === 'monthly')
+        ? 'Fixed Monthly: ₱' + enteredRate.toFixed(2) + ' (' + activeDivisor + 'd/mo)'
+        : 'Daily Rate: ₱' + enteredRate.toFixed(2);
+      sessionEmpMeta.textContent =
+        posPrefix + rateMeta + ' • Allowance: ₱' + (activeEmp.allowance || 0).toFixed(2);
+      pinStatusBadge.style.display = activeEmp.pinHash ? 'inline-block' : 'none';
+
+      if (activePayType === 'monthly') {
+        entryHelperNote.textContent = 'Fixed Monthly mode: You only need to log Holidays, Overtime (OT), Night Shift (+10% NSD), or Absences — your base monthly salary is already included automatically.';
+        entryHelperNote.style.display = 'block';
+      } else {
+        entryHelperNote.style.display = 'none';
+      }
+
+      const badgeLabel = activeEmp.empName + ' (' + activeEmp.empId + ')';
+      activeEmpWorkBadge.textContent = badgeLabel;
+      activeEmpPayslipBadge.textContent = badgeLabel;
+
+      const selectedMonth = monthFilter.value;
+      const entries = getCurrentEntries();
+      const empDeductions = activeEmp.deductions || {};
+
+      renderMonthlyFolders(entries, empDeductions, selectedMonth);
+
+      const monthlyEntries = entries
+        .filter(entry => entry.date.startsWith(selectedMonth))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const hasSavedDedForMonth = Boolean(empDeductions[selectedMonth]);
+      deleteMonthBtn.style.display = (monthlyEntries.length > 0 || hasSavedDedForMonth)
+        ? 'inline-block'
+        : 'none';
+
+      let totalHours = 0;
+      let workEarnings = 0;
+      let basicMonthlyPay = 0;
+      tableBody.innerHTML = '';
+
+      if (monthlyEntries.length === 0) {
+        const emptyMsg = (activePayType === 'monthly')
+          ? 'No Holiday / OT / Absence adjustments logged for ' + formatMonthLabel(selectedMonth) + ' (Fixed Monthly base still applies).'
+          : 'No work entries recorded for ' + formatMonthLabel(selectedMonth) + ' yet — ready for new data.';
+        tableBody.innerHTML =
+          '<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:16px;">' + emptyMsg + '</td></tr>';
+      } else {
+        monthlyEntries.forEach(entry => {
+          totalHours += (entry.regularHours + entry.otHours);
+          workEarnings += entry.wage;
+
+          const rateUsed = entry.dailyRateUsed || enteredRate || 0;
+          basicMonthlyPay += (entry.regularHours * (rateUsed / 8));
+
+          const wageColor = entry.wage < 0 ? ' style="color:#dc2626;"' : '';
+          const wageSign = entry.wage < 0 ? '-₱' : '₱';
+
+          const row = document.createElement('tr');
+          row.innerHTML =
+            '<td>' + entry.date + '</td>' +
+            '<td>' + formatDayBadge(entry.dayType) + '</td>' +
+            '<td>' + (entry.shiftType === 'night' ? 'Night (+10%)' : 'Day') + '</td>' +
+            '<td>' + entry.regularHours + 'h reg / ' + entry.otHours + 'h OT</td>' +
+            '<td><strong' + wageColor + '>' + wageSign + Math.abs(entry.wage).toFixed(2) + '</strong></td>' +
+            '<td><button class="btn-danger" onclick="deleteEntry(' + entry.id + ')">Delete</button></td>';
+          tableBody.appendChild(row);
+        });
+      }
+
+      const fixedMonthlyBase = (activePayType === 'monthly') ? enteredRate : 0;
+      const posAllowance = parseFloat(allowanceInput.value) || 0;
+      const grossSalary = fixedMonthlyBase + workEarnings + posAllowance;
+
+      const govEarningsBase = (activePayType === 'monthly') ? (fixedMonthlyBase + workEarnings) : workEarnings;
+      const govBasicBase = (activePayType === 'monthly') ? fixedMonthlyBase : basicMonthlyPay;
+
+      const gov = calculateGovContributions(govEarningsBase, govBasicBase);
+      document.getElementById('deductSSS').value = '₱' + gov.sss.toFixed(2);
+      document.getElementById('deductPhilHealth').value = '₱' + gov.philHealth.toFixed(2);
+      document.getElementById('deductPagIbig').value = '₱' + gov.pagIbig.toFixed(2);
+
+      if (syncManualInputs) {
+        customDeductionsContainer.innerHTML = '';
+        const monthItems = getMonthCustomDeductions(selectedMonth);
+        monthItems.forEach(it => addCustomDeductionRow(it.name, it.amount, false));
+        updateNoCustomDedNote();
+        setDeductionsUnsaved(false);
+      }
+
+      const manualTotal = getCustomDeductionsSumFromUI();
+      const totalDeductions = gov.sss + gov.philHealth + gov.pagIbig + manualTotal;
+      const netSalary = grossSalary - totalDeductions;
+
+      document.getElementById('totalDays').textContent = monthlyEntries.length;
+      document.getElementById('totalHours').textContent = totalHours;
+
+      if (activePayType === 'monthly') {
+        grossSubNote.innerHTML =
+          'Base ₱' + formatPeso(fixedMonthlyBase) +
+          ' + Adj ₱' + formatPeso(workEarnings) +
+          ' + Allowance ₱<span id="displayAllowance">' + formatPeso(posAllowance) + '</span>';
+      } else {
+        grossSubNote.innerHTML =
+          'Includes ₱<span id="displayAllowance">' + formatPeso(posAllowance) + '</span> Positional Allowance';
+      }
+
+      document.getElementById('grossSalary').textContent = formatPeso(grossSalary);
+      document.getElementById('totalDeductions').textContent = formatPeso(totalDeductions);
+      document.getElementById('netSalary').textContent = formatPeso(netSalary);
+
+      // Update Auto 13th-Month Pay Card
+      const selectedYear = (selectedMonth || getLocalCurrentYYYYMM()).slice(0, 4);
+      const thirteenthData = calculateThirteenthMonthPay(
+        entries,
+        empDeductions,
+        selectedYear,
+        activePayType,
+        fixedMonthlyBase,
+        enteredRate
+      );
+
+      document.getElementById('thirteenthYearLabel').textContent = selectedYear;
+      document.getElementById('thirteenthPay').textContent = formatPeso(thirteenthData.thirteenthPay);
+      const taxTag = thirteenthData.thirteenthPay > 90000 ? 'Above ₱90k Tax-Free Cap' : 'BIR Tax-Exempt';
+      document.getElementById('thirteenthSubNote').textContent =
+        'YTD Basic ₱' + formatPeso(thirteenthData.ytdBasicPay) + ' ÷ 12 (' + taxTag + ')';
+    }
+
+    monthFilter.addEventListener('change', () => {
+      if (hasUnsavedDeductions) {
+        const proceed = confirm(
+          'You have unsaved deduction changes for ' + formatMonthLabel(currentViewedMonth) + '.\n\n' +
+          'Click OK to discard those changes and switch months, or Cancel to stay and save them first.'
+        );
+        if (!proceed) {
+          monthFilter.value = currentViewedMonth;
+          return;
+        }
+      }
+      currentViewedMonth = monthFilter.value;
+      renderDashboard(true);
+    });
+
+    // Auto-hide sticky bottom ad slot when offline
+    function updateAdBarVisibility() {
+      const adBar = document.getElementById('bottomAdBar');
+      if (adBar) {
+        adBar.style.display = navigator.onLine ? 'flex' : 'none';
+        document.body.style.paddingBottom = navigator.onLine ? '72px' : '16px';
+      }
+    }
+    window.addEventListener('online', updateAdBarVisibility);
+    window.addEventListener('offline', updateAdBarVisibility);
+    updateAdBarVisibility();
+
+    // Register Offline PWA Service Worker
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Startup Initialization
+    const activeSessionId = sessionStorage.getItem(SESSION_KEY) || '';
+    const initialDB = getDB();
+
+    if (activeSessionId && initialDB[activeSessionId]) {
+      startEmployeeSession(activeSessionId);
+    } else {
+      authView.style.display = 'block';
+      appView.style.display = 'none';
+      showLoginTab();
+    }
+  </script>
+
+</body>
+</html>
