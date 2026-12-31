@@ -15,7 +15,7 @@ A simple, free, and private web app for Filipino workers to track their daily wo
 ### 📱 How to Install?
 
 1. Open this link on your phone using Chrome:
-   [https://marivicbacomo12-commits.github.io/My-Salary-Tracker-PH/](https://github.com/marivicbacomo12-commits/My-Salary-Tracker-PH.git)
+   https://marivicbacomo12-commits.github.io/My-Salary-Tracker-PH/
 2. Tap the 3 dots (⋮) on Chrome > Tap "Add to Home screen" or "Install app"
 3. Done! May My Salary Tracker ka na sa phone mo!
 
